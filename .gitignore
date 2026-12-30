@@ -1,0 +1,8 @@
+/dist/
+*.dll
+*.exe
+*.bak
+*.cfg
+*.log
+*.mp4
+*.mkv
