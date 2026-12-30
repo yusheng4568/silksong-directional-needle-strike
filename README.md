@@ -4,6 +4,10 @@
 
 这是《空洞骑士：丝之歌》的 Directional Needle Strike 官方项目仓库。Mod 让八个纹章的蓄力斩都能朝上或朝下释放，并提供可拖动的 F8 设置面板。发布包是**完整 Mod**，不需要先安装旧版，也不需要运行补丁脚本。
 
+## AI 辅助声明
+
+本 Mod 由 [@yusheng4568](https://github.com/yusheng4568) 原创。后续的 F8 配置面板、猎手上斩位置修正、构建脚本和安装文档在 AI 辅助下完成。AI 的参与不改变项目的作者署名。
+
 ## 下载与安装（Windows）
 
 1. 安装适用于《空洞骑士：丝之歌》的 **BepInEx 5**，运行游戏一次，确认 `BepInEx\plugins` 文件夹已生成，然后退出游戏。
@@ -38,5 +42,7 @@ Hollow Knight Silksong/
 ## 版本及源码说明
 
 当前发布是 **1.2.10 + F8 面板与猎手上斩修正**。发布包中只有 Mod DLL 和本教程，不包含 BepInEx、游戏文件、存档或视频。仓库中的 `src/` 和 `Manage-Mod.ps1` 是面板和修正的构建工具，不是完整的原始战斗源码；普通玩家直接安装 Release 包即可。
+
+本仓库目前仅公开部分源码，未发布完整 Mod 源码，也未采用开源许可证。仓库可公开访问，不等于已授予修改或再分发许可。
 
 `DirectionalNeedleStrike.dll` SHA-256：`B67998C10ED956530D482F5E2533B00F6791C1D5E5740BFC2F70E402D9A03C44`
