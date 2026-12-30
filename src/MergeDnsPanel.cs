@@ -15,10 +15,28 @@ static class MergeDnsPanel {
         var proceed = Instruction.Create(OpCodes.Nop);
         return new[] { Instruction.Create(OpCodes.Call, shouldWrite), Instruction.Create(OpCodes.Brtrue, proceed), Instruction.Create(OpCodes.Ret), proceed };
     }
-    static string Stamp(MethodDefinition m, int prefix = 0, string replace = null) {
+    static int AddHunterAlignment(MethodDefinition clone) {
+        var code = clone.Body.Instructions;
+        var originalGate = code.Single(i => i.Offset == 0x00fe);
+        var rotateOrigin = code.Single(i => i.Offset == 0x013d);
+        var compare = originalGate.Next.Next.Operand as MethodReference;
+        Need(originalGate.OpCode == OpCodes.Ldarg_2 && (string)originalGate.Next.Operand == "Down" &&
+            rotateOrigin.OpCode == OpCodes.Ldarg_2 && (string)rotateOrigin.Next.Operand == "Up" &&
+            compare != null && compare.FullName == "System.Boolean System.String::op_Equality(System.String,System.String)" &&
+            clone.Body.Variables[3].VariableType.FullName == "System.String", "Hunter offset anchors not found");
+        var index = code.IndexOf(originalGate);
+        var il = clone.Body.GetILProcessor();
+        foreach (var i in new[] {
+            Instruction.Create(OpCodes.Ldloc_3), Instruction.Create(OpCodes.Ldstr, "Default"), Instruction.Create(OpCodes.Call, compare), Instruction.Create(OpCodes.Brfalse, originalGate),
+            Instruction.Create(OpCodes.Ldarg_2), Instruction.Create(OpCodes.Ldstr, "Up"), Instruction.Create(OpCodes.Call, compare), Instruction.Create(OpCodes.Brtrue, rotateOrigin)
+        }) il.InsertBefore(originalGate, i);
+        return index;
+    }
+    static string Stamp(MethodDefinition m, int prefix = 0, string replace = null, int skip = -1, int skipCount = 0) {
         var b = m.Body;
-        Func<Instruction, int> index = i => i == null ? -1 : b.Instructions.IndexOf(i) - prefix;
-        var insns = b.Instructions.Skip(prefix).Select(i => {
+        var kept = b.Instructions.Skip(prefix).Where((i, k) => k < skip || k >= skip + skipCount).ToList();
+        Func<Instruction, int> index = i => i == null ? -1 : kept.IndexOf(i);
+        var insns = kept.Select(i => {
             var x = i.Operand;
             var operand = x is Instruction ? index((Instruction)x).ToString() :
                 x is Instruction[] ? string.Join(",", ((Instruction[])x).Select(index)) : Convert.ToString(x);
@@ -112,6 +130,8 @@ static class MergeDnsPanel {
             drawIl.Emit(OpCodes.Ldarg_0);
             drawIl.Emit(OpCodes.Call, original("CloseConfigPanel"));
             drawIl.Append(ret);
+            var clone = original("GetDirectionalClone");
+            var hunterIndex = AddHunterAlignment(clone);
             asm.Write(args[2]);
 
             using (var before = AssemblyDefinition.ReadAssembly(args[0], reader))
@@ -123,6 +143,14 @@ static class MergeDnsPanel {
                 foreach (var m in originals) {
                     var n = updated[m.FullName];
                     if (m.FullName == draw.FullName) continue;
+                    if (m.FullName == clone.FullName) {
+                        Need(Stamp(m) == Stamp(n, skip: hunterIndex, skipCount: 8), "Unintended clone changes");
+                        var body = n.Body.Instructions;
+                        Need((string)body[hunterIndex+1].Operand == "Default" && (string)body[hunterIndex+5].Operand == "Up" &&
+                            body.IndexOf((Instruction)body[hunterIndex+3].Operand) == hunterIndex+8 &&
+                            (string)((Instruction)body[hunterIndex+7].Operand).Next.Operand == "Up", "Hunter gate did not round-trip");
+                        continue;
+                    }
                     var prefix = m.FullName == awake.FullName ? 3 : m.FullName == write.FullName || m.FullName == checkPatch.FullName ? 4
                         : m.FullName == close.FullName ? 1 : 0;
                     if (m.FullName == update.FullName) {
@@ -132,7 +160,7 @@ static class MergeDnsPanel {
                     }
                     Need(Stamp(m, 0, prefix == 3 ? description : null) == Stamp(n, prefix), "Unexpected original IL change in " + m.FullName);
                 }
-                foreach (var m in updated.Values.Where(m => m.DeclaringType.FullName == copy.FullName || m.FullName == draw.FullName || m.FullName == awake.FullName || m.FullName == write.FullName || m.FullName == update.FullName || m.FullName == checkPatch.FullName || m.FullName == close.FullName))
+                foreach (var m in updated.Values.Where(m => m.DeclaringType.FullName == copy.FullName || m.FullName == draw.FullName || m.FullName == awake.FullName || m.FullName == write.FullName || m.FullName == update.FullName || m.FullName == checkPatch.FullName || m.FullName == close.FullName || m.FullName == clone.FullName))
                     foreach (var i in m.Body.Instructions) {
                         var r = i.Operand as MethodReference;
                         if (r != null) Need(r.Resolve() != null, "Unresolved method " + r.FullName);
@@ -141,7 +169,7 @@ static class MergeDnsPanel {
                         var t = i.Operand as TypeReference;
                         if (t != null) Need(t.Resolve() != null, "Unresolved type " + t.FullName);
                     }
-                Console.WriteLine("PASS: {0} method bodies compared; changes limited to configuration UI and debug-only diagnostics. Helper references resolve; no separate DLL needed.", originals.Count);
+                Console.WriteLine("PASS: {0} method bodies compared; configuration UI, debug safeguards and Hunter upward-origin fix verified. Helper references resolve.", originals.Count);
             }
         }
     }

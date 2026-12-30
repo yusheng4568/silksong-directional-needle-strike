@@ -1,6 +1,6 @@
 # 丝之歌 · Directional Needle Strike 设置增强补丁
 
-给已有的 **Directional Needle Strike 1.2.10** 增加可拖动的 **F8 游戏内配置面板**。本项目不重写原版的战斗机制：仍是在释放蓄力斩时按住「上」或「下」来改变方向。
+给已有的 **Directional Needle Strike 1.2.10** 增加可拖动的 **F8 游戏内配置面板**，并修正猎手上斩特效偏前。释放蓄力斩时按住「上」或「下」即可改变方向。
 
 ## 功能
 
@@ -9,6 +9,7 @@
 - 拖动标题栏调整位置，重启后保留；「重置位置」把面板移回左上角。
 - 窗口变窄时语言按钮分行，空间不足时设置区可以滚动。
 - Debug 文件日志默认关闭，和 BepInEx 的详细日志分开；关闭不删除旧日志。
+- 猎手上斩起点与下斩按 180° 对位；不改变下斩、角色位移或其他纹章。
 
 ## 安装（Windows）
 
@@ -50,5 +51,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Manage-Mod.ps1 -Action Bui
 ## 原 Mod 与发布说明
 
 原 Mod 名为 **Directional Needle Strike**，插件标识为 `com.suys.directionalneedlestrike`。本仓库只包含 F8 增强补丁脚本和新增的界面源码，不包含原作者的 DLL 或完整战斗源码，也不包含游戏内容、第三方依赖或存档。请从你取得原 Mod 的发布渠道获取原版，不要把本项目当成独立可用的 Mod。原 Mod 和游戏内容的权利归各自权利人。
-
-[全纹章录制清单与投稿草稿](docs/showcase.md)
