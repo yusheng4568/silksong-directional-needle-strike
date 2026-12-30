@@ -1,12 +1,12 @@
 # Directional Needle Strike · 丝之歌方向蓄力斩
 
-**作者：[@yusheng4568](https://github.com/yusheng4568)**
+**创意与版本需求：[@yusheng4568](https://github.com/yusheng4568)**
 
 这是《空洞骑士：丝之歌》的 Directional Needle Strike 官方项目仓库。Mod 让八个纹章的蓄力斩都能朝上或朝下释放，并提供可拖动的 F8 设置面板。发布包是**完整 Mod**，不需要先安装旧版，也不需要运行补丁脚本。
 
-## AI 辅助声明
+## AI 制作声明
 
-本 Mod 由 [@yusheng4568](https://github.com/yusheng4568) 原创。后续的 F8 配置面板、猎手上斩位置修正、构建脚本和安装文档在 AI 辅助下完成。AI 的参与不改变项目的作者署名。
+本 Mod 的最初创意及各版本的更新、调整需求由 [@yusheng4568](https://github.com/yusheng4568) 提出，Mod 的制作与代码实现基本由 AI 完成。
 
 ## 下载与安装（Windows）
 
